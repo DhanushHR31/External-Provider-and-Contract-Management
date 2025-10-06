@@ -1,0 +1,174 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container py-4">
+    <!-- Search Form -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="get" action="/search" class="row g-3 align-items-center">
+                <div class="col-12 col-md">
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-search"></i></span>
+                        <input type="text" 
+                               class="form-control" 
+                               name="query" 
+                               value="{{ query }}"
+                               placeholder="Search providers or contracts...">
+                    </div>
+                </div>
+                <div class="col-auto">
+                    <button type="submit" class="btn btn-primary">Search</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    {% if error %}
+    <div class="alert alert-danger">{{ error }}</div>
+    {% endif %}
+
+    {% if query %}
+    <div class="row g-4">
+        <!-- Provider Results -->
+        {% if providers %}
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-building me-2"></i>
+                        Providers ({{ total_providers }})
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% for item in providers %}
+                    <div class="border-bottom mb-3 pb-3">
+                        <h6>
+                            <span class="badge bg-info me-2">{{ item.provider.id }}</span>
+                            {{ item.provider.name }}
+                        </h6>
+                        <div class="row g-3 mt-2">
+                            <div class="col-md-4">
+                                <strong>Type:</strong> {{ item.provider.type }}<br>
+                                {% if item.provider.email %}
+                                <strong>Email:</strong> {{ item.provider.email }}<br>
+                                {% endif %}
+                                {% if item.provider.phone_number %}
+                                <strong>Phone:</strong> {{ item.provider.country_code }}{{ item.provider.phone_number }}
+                                {% endif %}
+                            </div>
+                            <div class="col-md-8">
+                                <strong>Associated Contracts:</strong>
+                                {% if item.contracts %}
+                                <div class="table-responsive">
+                                    <table class="table table-sm">
+                                        <thead>
+                                            <tr>
+                                                <th>ID</th>
+                                                <th>Start Date</th>
+                                                <th>End Date</th>
+                                                <th>Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for contract in item.contracts %}
+                                            <tr>
+                                                <td>{{ contract.id }}</td>
+                                                <td>{{ contract.start_date }}</td>
+                                                <td>{{ contract.end_date }}</td>
+                                                <td>
+                                                    <a href="/providerContract?op=update&id={{ contract.id }}" 
+                                                       class="btn btn-sm btn-outline-primary">
+                                                        <i class="bi bi-pencil-square"></i>
+                                                    </a>
+                                                    {% if contract.terms_document_url %}
+                                                    <a href="{{ contract.terms_document_url }}" 
+                                                       target="_blank"
+                                                       class="btn btn-sm btn-outline-secondary">
+                                                        <i class="bi bi-file-text"></i>
+                                                    </a>
+                                                    {% endif %}
+                                                </td>
+                                            </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                                {% else %}
+                                <p class="text-muted mb-0">No contracts found</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Contract Results -->
+        {% if contracts %}
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-file-text me-2"></i>
+                        Contracts ({{ total_contracts }})
+                    </h5>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>Contract ID</th>
+                                <th>Provider</th>
+                                <th>Start Date</th>
+                                <th>End Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in contracts %}
+                            <tr>
+                                <td>
+                                    <span class="badge bg-secondary">{{ item.contract.id }}</span>
+                                </td>
+                                <td>
+                                    <span class="badge bg-info">{{ item.provider.id }}</span><br>
+                                    <small class="text-muted">{{ item.provider.name }}</small>
+                                </td>
+                                <td>{{ item.contract.start_date }}</td>
+                                <td>{{ item.contract.end_date }}</td>
+                                <td>
+                                    <div class="btn-group">
+                                        <a href="/providerContract?op=update&id={{ item.contract.id }}" 
+                                           class="btn btn-sm btn-outline-primary">
+                                            <i class="bi bi-pencil-square"></i> Edit
+                                        </a>
+                                        {% if item.contract.terms_document_url %}
+                                        <a href="{{ item.contract.terms_document_url }}" 
+                                           target="_blank"
+                                           class="btn btn-sm btn-outline-secondary">
+                                            <i class="bi bi-file-text"></i> Terms
+                                        </a>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if not providers and not contracts %}
+        <div class="col-12 text-center py-5">
+            <i class="bi bi-search text-muted" style="font-size: 3rem;"></i>
+            <h5 class="text-muted mt-3">No results found</h5>
+            <p class="text-muted">Try different search terms</p>
+        </div>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

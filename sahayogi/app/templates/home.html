@@ -1,0 +1,266 @@
+{# Partial included by base.html when page == "home" #}
+<!-- Welcome Section -->
+<div class="row mb-4">
+  <div class="col-12">
+    <div class="jumbotron bg-primary text-white rounded p-5">
+      <div class="container-fluid">
+        <h1 class="display-4 fw-bold">
+          <i class="bi bi-building me-3"></i>Welcome to Sahayogi
+        </h1>
+        <p class="lead">Your comprehensive External Provider Agent for managing vendors and service providers efficiently.</p>
+        <hr class="my-4" style="border-color: rgba(255,255,255,0.3);">
+        <p>Streamline your provider management with our powerful CRUD operations, contract tracking, and global search capabilities.</p>
+        <a class="btn btn-light btn-lg" href="/provider" role="button">
+          <i class="bi bi-people me-2"></i>Manage Providers
+        </a>
+        <a class="btn btn-outline-light btn-lg ms-2" href="/search1" role="button">
+          <i class="bi bi-search me-2"></i>Search All
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row g-4 mb-4">
+  <div class="col-lg-3 col-md-6">
+    <div class="card bg-primary text-white h-100">
+      <div class="card-body">
+        <div class="d-flex justify-content-between">
+          <div>
+            <h4 class="card-title">{{ stats.total_providers }}</h4>
+            <p class="card-text">Total Providers</p>
+          </div>
+          <div class="align-self-center">
+            <i class="bi bi-people" style="font-size: 2.5rem; opacity: 0.7;"></i>
+          </div>
+        </div>
+      </div>
+      <div class="card-footer bg-primary border-0">
+        <a href="/provider" class="text-white text-decoration-none">
+          <small>View All <i class="bi bi-arrow-right"></i></small>
+        </a>
+      </div>
+    </div>
+  </div>
+  
+  <div class="col-lg-3 col-md-6">
+    <div class="card bg-success text-white h-100">
+      <div class="card-body">
+        <div class="d-flex justify-content-between">
+          <div>
+            <h4 class="card-title">{{ stats.total_contracts }}</h4>
+            <p class="card-text">Total Contracts</p>
+          </div>
+          <div class="align-self-center">
+            <i class="bi bi-file-text" style="font-size: 2.5rem; opacity: 0.7;"></i>
+          </div>
+        </div>
+      </div>
+      <div class="card-footer bg-success border-0">
+        <a href="/providerContract" class="text-white text-decoration-none">
+          <small>View All <i class="bi bi-arrow-right"></i></small>
+        </a>
+      </div>
+    </div>
+  </div>
+  
+  <div class="col-lg-3 col-md-6">
+    <div class="card bg-warning text-dark h-100">
+      <div class="card-body">
+        <div class="d-flex justify-content-between">
+          <div>
+            <h4 class="card-title">{{ stats.expiring_contracts }}</h4>
+            <p class="card-text">Expiring Soon</p>
+          </div>
+          <div class="align-self-center">
+            <i class="bi bi-exclamation-triangle" style="font-size: 2.5rem; opacity: 0.7;"></i>
+          </div>
+        </div>
+      </div>
+      <div class="card-footer bg-warning border-0">
+        <a href="/search1?q=expiring" class="text-dark text-decoration-none">
+          <small>View Details <i class="bi bi-arrow-right"></i></small>
+        </a>
+      </div>
+    </div>
+  </div>
+  
+  <div class="col-lg-3 col-md-6">
+    <div class="card bg-info text-white h-100">
+      <div class="card-body">
+        <div class="d-flex justify-content-between">
+          <div>
+            <h4 class="card-title">{{ stats.vendor_count }}</h4>
+            <p class="card-text">Vendors</p>
+          </div>
+          <div class="align-self-center">
+            <i class="bi bi-shop" style="font-size: 2.5rem; opacity: 0.7;"></i>
+          </div>
+        </div>
+      </div>
+      <div class="card-footer bg-info border-0">
+        <a href="/search1?q=Vendor" class="text-white text-decoration-none">
+          <small>Filter Vendors <i class="bi bi-arrow-right"></i></small>
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row g-4 mb-4">
+  <div class="col-12">
+    <div class="card shadow-sm">
+      <div class="card-header bg-light">
+        <h5 class="card-title mb-0">
+          <i class="bi bi-lightning me-2"></i>Quick Actions
+        </h5>
+      </div>
+      <div class="card-body">
+        <div class="row g-3">
+          <div class="col-md-3">
+            <a href="/provider" class="btn btn-outline-primary w-100 h-100 d-flex flex-column align-items-center justify-content-center py-4">
+              <i class="bi bi-plus-circle mb-2" style="font-size: 2rem;"></i>
+              <span>Add Provider</span>
+            </a>
+          </div>
+          <div class="col-md-3">
+            <a href="/providerContract" class="btn btn-outline-success w-100 h-100 d-flex flex-column align-items-center justify-content-center py-4">
+              <i class="bi bi-file-plus mb-2" style="font-size: 2rem;"></i>
+              <span>Add Contract</span>
+            </a>
+          </div>
+          <div class="col-md-3">
+            <a href="/search1" class="btn btn-outline-warning w-100 h-100 d-flex flex-column align-items-center justify-content-center py-4">
+              <i class="bi bi-search mb-2" style="font-size: 2rem;"></i>
+              <span>Global Search</span>
+            </a>
+          </div>
+          <div class="col-md-3">
+            <a href="/docs" target="_blank" class="btn btn-outline-info w-100 h-100 d-flex flex-column align-items-center justify-content-center py-4">
+              <i class="bi bi-book mb-2" style="font-size: 2rem;"></i>
+              <span>API Docs</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Recent Activity & Alerts -->
+<div class="row g-4">
+  <!-- Recent Providers -->
+  <div class="col-lg-6">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-primary text-white">
+        <h5 class="card-title mb-0">
+          <i class="bi bi-clock-history me-2"></i>Recent Providers
+        </h5>
+      </div>
+      <div class="card-body">
+        {% if recent_providers %}
+          <div class="list-group list-group-flush">
+            {% for p in recent_providers %}
+              <div class="list-group-item d-flex justify-content-between align-items-center">
+                <div>
+                  <h6 class="mb-1">{{ p.name }}</h6>
+                  <small class="text-muted">{{ p.id }} • {{ p.type }}</small>
+                </div>
+                <span class="badge {% if p.type == 'Vendor' %}bg-info{% else %}bg-success{% endif %}">
+                  {{ p.type }}
+                </span>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="text-center py-4">
+            <i class="bi bi-people text-muted" style="font-size: 3rem;"></i>
+            <p class="text-muted mt-2">No providers yet</p>
+            <a href="/provider" class="btn btn-primary">Add First Provider</a>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Contracts -->
+  <div class="col-lg-6">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-success text-white">
+        <h5 class="card-title mb-0">
+          <i class="bi bi-file-text me-2"></i>Recent Contracts
+        </h5>
+      </div>
+      <div class="card-body">
+        {% if recent_contracts %}
+          <div class="list-group list-group-flush">
+            {% for c in recent_contracts %}
+              <div class="list-group-item d-flex justify-content-between align-items-center">
+                <div>
+                  <h6 class="mb-1">{{ c.id }}</h6>
+                  <small class="text-muted">{{ c.provider_id }} • {{ c.start_date }} to {{ c.end_date }}</small>
+                </div>
+                <span class="badge bg-secondary">{{ c.id }}</span>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="text-center py-4">
+            <i class="bi bi-file-text text-muted" style="font-size: 3rem;"></i>
+            <p class="text-muted mt-2">No contracts yet</p>
+            <a href="/providerContract" class="btn btn-success">Add First Contract</a>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Expiring Contracts Alert -->
+{% if expiring_contracts %}
+<div class="row mt-4">
+  <div class="col-12">
+    <div class="alert alert-warning alert-dismissible fade show" role="alert">
+      <h5 class="alert-heading">
+        <i class="bi bi-exclamation-triangle me-2"></i>Contract Expiration Alert
+      </h5>
+      <p class="mb-2">You have <strong>{{ expiring_contracts|length }} contracts</strong> expiring within the next 30 days:</p>
+      <ul class="mb-0">
+        {% for c in expiring_contracts[:3] %}
+          <li><strong>{{ c.id }}</strong> (Provider: {{ c.provider_id }}) - Expires: {{ c.end_date }}</li>
+        {% endfor %}
+        {% if expiring_contracts|length > 3 %}
+          <li><em>... and {{ expiring_contracts|length - 3 }} more</em></li>
+        {% endif %}
+      </ul>
+      <hr>
+      <a href="/search1?q=expiring" class="btn btn-warning">View All Expiring Contracts</a>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<!-- System Information -->
+<div class="row mt-4">
+  <div class="col-12">
+    <div class="card bg-light">
+      <div class="card-body">
+        <h6 class="card-title">
+          <i class="bi bi-info-circle me-2"></i>System Information
+        </h6>
+        <div class="row">
+          <div class="col-md-6">
+            <p class="mb-1"><strong>Service Providers:</strong> {{ stats.service_provider_count }}</p>
+            <p class="mb-1"><strong>Active Contracts:</strong> {{ stats.active_contracts }}</p>
+          </div>
+          <div class="col-md-6">
+            <p class="mb-1"><strong>Database:</strong> SQLite</p>
+            <p class="mb-1"><strong>Framework:</strong> FastAPI + Bootstrap</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

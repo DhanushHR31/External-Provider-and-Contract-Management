@@ -1,0 +1,209 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h2 class="mb-0">
+    <i class="bi bi-search text-primary me-2"></i>Global Search
+  </h2>
+  <div class="text-muted">
+    <i class="bi bi-info-circle me-1"></i>Search across providers and contracts
+  </div>
+</div>
+
+<!-- Search Form -->
+<div class="card shadow-sm mb-4">
+  <div class="card-body">
+    <form method="get" action="/search1" class="row g-3">
+      <div class="col-md-10">
+        <div class="input-group">
+          <span class="input-group-text">
+            <i class="bi bi-search"></i>
+          </span>
+          <input 
+            type="text" 
+            class="form-control form-control-lg" 
+            name="q" 
+            placeholder="Search by ID, name, type, dates, email..." 
+            value="{{ q }}"
+            autofocus
+          >
+        </div>
+      </div>
+      <div class="col-md-2">
+        <button type="submit" class="btn btn-primary btn-lg w-100">
+          <i class="bi bi-search me-1"></i>Search
+        </button>
+      </div>
+    </form>
+    <div class="mt-2">
+      <small class="text-muted">
+        <i class="bi bi-lightbulb me-1"></i>
+        Try searching for: provider IDs (P001), names, types (Vendor/Service Provider), dates, or email addresses
+      </small>
+    </div>
+  </div>
+</div>
+
+{% if q %}
+  <!-- Search Results -->
+  <div class="row g-4">
+    <!-- Providers Results -->
+    <div class="col-lg-6">
+      <div class="card shadow-sm h-100">
+        <div class="card-header bg-success text-white">
+          <h5 class="card-title mb-0">
+            <i class="bi bi-people me-2"></i>Providers
+            <span class="badge bg-light text-dark ms-2">{{ results.providers|length }} found</span>
+          </h5>
+        </div>
+        <div class="card-body p-0">
+          {% if results.providers %}
+            <div class="table-responsive">
+              <table class="table table-hover mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th><i class="bi bi-hash me-1"></i>ID</th>
+                    <th><i class="bi bi-person me-1"></i>Name</th>
+                    <th><i class="bi bi-tag me-1"></i>Type</th>
+                    <th><i class="bi bi-envelope me-1"></i>Email</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for p in results.providers %}
+                    <tr>
+                      <td><span class="badge bg-secondary">{{ p.id }}</span></td>
+                      <td class="fw-medium">{{ p.name }}</td>
+                      <td>
+                        <span class="badge {% if p.type == 'Vendor' %}bg-info{% else %}bg-success{% endif %}">
+                          {{ p.type }}
+                        </span>
+                      </td>
+                      <td>
+                        {% if p.email %}
+                          <a href="mailto:{{ p.email }}" class="text-decoration-none">
+                            <i class="bi bi-envelope me-1"></i>{{ p.email }}
+                          </a>
+                        {% else %}
+                          <span class="text-muted">-</span>
+                        {% endif %}
+                      </td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% else %}
+            <div class="text-center py-4">
+              <i class="bi bi-people text-muted" style="font-size: 2rem;"></i>
+              <p class="text-muted mt-2 mb-0">No providers found for "{{ q }}"</p>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Contracts Results -->
+    <div class="col-lg-6">
+      <div class="card shadow-sm h-100">
+        <div class="card-header bg-warning text-dark">
+          <h5 class="card-title mb-0">
+            <i class="bi bi-file-text me-2"></i>Contracts
+            <span class="badge bg-light text-dark ms-2">{{ results.contracts|length }} found</span>
+          </h5>
+        </div>
+        <div class="card-body p-0">
+          {% if results.contracts %}
+            <div class="table-responsive">
+              <table class="table table-hover mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th><i class="bi bi-hash me-1"></i>Contract ID</th>
+                    <th><i class="bi bi-building me-1"></i>Provider</th>
+                    <th><i class="bi bi-calendar me-1"></i>Period</th>
+                    <th><i class="bi bi-file-earmark-text me-1"></i>Terms Document</th>
+                    <th><i class="bi bi-clock me-1"></i>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for c in results.contracts %}
+                    <tr>
+                      <td><span class="badge bg-secondary">{{ c.id }}</span></td>
+                      <td><span class="badge bg-info">{{ c.provider_id }}</span></td>
+                      <td>
+                        <small class="text-muted">{{ c.start_date }}</small><br>
+                        <small class="text-muted">to {{ c.end_date }}</small>
+                      </td>
+                      <td>
+                        {% if c.terms_document_url %}
+                          <a href="{{ c.terms_document_url }}" target="_blank" class="text-decoration-none">
+                            <i class="bi bi-file-earmark-text me-1"></i>Open
+                          </a>
+                        {% else %}
+                          <span class="text-muted">-</span>
+                        {% endif %}
+                      </td>
+                      <td>
+                        <span class="badge bg-success">Active</span>
+                      </td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% else %}
+            <div class="text-center py-4">
+              <i class="bi bi-file-text text-muted" style="font-size: 2rem;"></i>
+              <p class="text-muted mt-2 mb-0">No contracts found for "{{ q }}"</p>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Search Summary -->
+  <div class="row mt-4">
+    <div class="col-12">
+      <div class="alert alert-info">
+        <h6 class="alert-heading">
+          <i class="bi bi-info-circle me-1"></i>Search Summary
+        </h6>
+        <p class="mb-0">
+          Found <strong>{{ results.providers|length }} providers</strong> and 
+          <strong>{{ results.contracts|length }} contracts</strong> matching "{{ q }}"
+        </p>
+      </div>
+    </div>
+  </div>
+{% else %}
+  <!-- Search Tips -->
+  <div class="row g-4">
+    <div class="col-md-4">
+      <div class="card text-center h-100">
+        <div class="card-body">
+          <i class="bi bi-people text-primary" style="font-size: 3rem;"></i>
+          <h5 class="card-title mt-3">Search Providers</h5>
+          <p class="card-text">Find providers by ID, name, type, contact person, or email address.</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card text-center h-100">
+        <div class="card-body">
+          <i class="bi bi-file-text text-warning" style="font-size: 3rem;"></i>
+          <h5 class="card-title mt-3">Search Contracts</h5>
+          <p class="card-text">Find contracts by ID, provider ID, dates, or terms document URLs.</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card text-center h-100">
+        <div class="card-body">
+          <i class="bi bi-lightning text-success" style="font-size: 3rem;"></i>
+          <h5 class="card-title mt-3">Quick Search</h5>
+          <p class="card-text">Search across both providers and contracts simultaneously for faster results.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endif %}
+{% endblock %}

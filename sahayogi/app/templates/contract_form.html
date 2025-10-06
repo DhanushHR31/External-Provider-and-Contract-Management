@@ -1,0 +1,697 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h2 class="mb-0">
+    <i class="bi bi-file-text text-primary me-2"></i>Contract Management
+  </h2>
+  <span class="badge bg-primary fs-6">{{ contracts|length }} Contracts</span>
+</div>
+
+<!-- Operation Selector -->
+<div class="card shadow-sm mb-4">
+  <div class="card-body d-flex flex-wrap align-items-center justify-content-between gap-3">
+    <div class="d-flex align-items-center gap-2">
+      <i class="bi bi-sliders"></i>
+      <strong>Choose an operation</strong>
+    </div>
+    <div class="btn-group" role="group" aria-label="Select operation">
+      <input type="radio" class="btn-check" name="op" id="op-add" value="add" autocomplete="off" checked>
+      <label class="btn btn-outline-success" for="op-add"><i class="bi bi-plus-circle me-1"></i>Add</label>
+
+      <input type="radio" class="btn-check" name="op" id="op-update" value="update" autocomplete="off">
+      <label class="btn btn-outline-warning" for="op-update"><i class="bi bi-pencil-square me-1"></i>Update</label>
+
+      <input type="radio" class="btn-check" name="op" id="op-delete" value="delete" autocomplete="off">
+      <label class="btn btn-outline-danger" for="op-delete"><i class="bi bi-trash me-1"></i>Delete</label>
+    </div>
+  </div>
+</div>
+
+<!-- Add Contract Section -->
+<div id="section-add" class="mb-4">
+  <div class="row g-4">
+    <div class="col-12 col-lg-6 col-xl-5">
+      <div class="card h-100 shadow-sm">
+        <div class="card-header bg-success text-white">
+          <h5 class="card-title mb-0">
+            <i class="bi bi-plus-circle me-2"></i>Add New Contract
+          </h5>
+        </div>
+        <div class="card-body">
+          <form method="post" action="/providerContract/add" class="needs-validation" novalidate enctype="multipart/form-data" id="form-add-contract">
+            <div class="mb-3">
+              <label for="add_contract_id" class="form-label">Contract ID <span class="text-danger">*</span></label>
+              <input type="text" class="form-control" id="add_contract_id" name="id" placeholder="C001" required>
+              <div class="invalid-feedback">Please provide a valid contract ID.</div>
+            </div>
+            <div class="mb-3">
+              <label for="add_provider_id" class="form-label">Provider ID <span class="text-danger">*</span></label>
+              <select class="form-select" id="add_provider_id" name="provider_id" required>
+                <option value="">Choose provider...</option>
+                {% for p in providers %}
+                  <option value="{{ p.id }}">{{ p.id }} - {{ p.name }} ({{ p.type }})</option>
+                {% endfor %}
+              </select>
+              <div class="invalid-feedback">Please select a provider.</div>
+              <div class="form-text">Available providers: {% for p in providers %}<span class="badge bg-light text-dark me-1">{{ p.id }}</span>{% endfor %}</div>
+            </div>
+            <div class="row">
+              <div class="col-6">
+                <div class="mb-3">
+                  <label for="add_start_date" class="form-label">Start Date <span class="text-danger">*</span></label>
+                  <input type="date" class="form-control" id="add_start_date" name="start_date" required>
+                  <div class="invalid-feedback">Please provide a start date.</div>
+                </div>
+              </div>
+              <div class="col-6">
+                <div class="mb-3">
+                  <label for="add_end_date" class="form-label">End Date <span class="text-danger">*</span></label>
+                  <input type="date" class="form-control" id="add_end_date" name="end_date" required>
+                  <div class="invalid-feedback">Please provide an end date.</div>
+                </div>
+              </div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Terms Document</label>
+              <div class="input-group mb-2">
+                <label class="input-group-text" for="add_terms_mode">Mode</label>
+                <select class="form-select" id="add_terms_mode" name="terms_input_mode" onchange="toggleAddTermsInputs()">
+                  <option value="url" selected>URL</option>
+                  <option value="file">File Upload</option>
+                </select>
+              </div>
+              <input type="url" class="form-control" id="add_terms_url" name="terms_document_url" placeholder="https://example.com/terms.pdf">
+              <div id="add_terms_file_wrapper" class="mt-2 d-none">
+                <div class="d-flex align-items-center mb-2">
+                  <button type="button" class="btn btn-outline-secondary me-2 browse-btn" data-target="#add_terms_file">
+                    <i class="bi bi-folder2-open me-1"></i>Browse files
+                  </button>
+                  <span class="text-muted small" id="add_terms_file_name">No file selected</span>
+                </div>
+                <div class="border rounded p-3 text-center bg-light dropzone" data-target="#add_terms_file">
+                  <i class="bi bi-cloud-arrow-up" style="font-size: 2rem;"></i>
+                  <p class="mb-0 mt-2">Drag & drop file here or click Browse</p>
+                </div>
+                <input type="file" class="form-control mt-2 d-none" id="add_terms_file" name="terms_file" accept=".pdf,.doc,.docx,.txt,.rtf,.odt">
+              </div>
+              <div class="form-text">Provide a URL or upload a file (PDF, Word, etc.).</div>
+            </div>
+            <button type="submit" class="btn btn-success w-100" id="btn-submit-contract-add">
+              <i class="bi bi-plus-circle me-1"></i>Add Contract
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Update Contract Section -->
+<div id="section-update" class="mb-4 d-none">
+  <div class="row g-4">
+    <div class="col-12 col-lg-6 col-xl-5">
+      <div class="card h-100 shadow-sm">
+        <div class="card-header bg-warning text-dark">
+          <h5 class="card-title mb-0">
+            <i class="bi bi-pencil-square me-2"></i>Update Contract
+          </h5>
+        </div>
+        <div class="card-body">
+          <form id="form-update-contract" method="post" action="/providerContract/update" class="needs-validation" novalidate enctype="multipart/form-data">
+            <div class="mb-3">
+              <label for="update_contract_id" class="form-label">Contract ID <span class="text-danger">*</span></label>
+              <div class="input-group">
+                <input type="text" class="form-control" id="update_contract_id" name="id" placeholder="C001" required>
+                <button class="btn btn-outline-primary" type="button" id="btn-fetch-contract-update">
+                  <span class="fetch-label">Fetch</span>
+                  <span class="spinner-border spinner-border-sm d-none" role="status" aria-hidden="true"></span>
+                </button>
+              </div>
+              <div class="form-text">Fetch to load current details.</div>
+              <div id="update_contract_fetch_status" class="small mt-1"></div>
+            </div>
+
+            <div id="update_contract_current_details" class="alert alert-secondary d-none small"></div>
+
+            <div class="mb-3">
+              <label for="update_provider_id" class="form-label">Provider ID</label>
+              <select class="form-select" id="update_provider_id" name="provider_id">
+                <option value="">(no change)</option>
+                {% for p in providers %}
+                  <option value="{{ p.id }}">{{ p.id }} - {{ p.name }} ({{ p.type }})</option>
+                {% endfor %}
+              </select>
+              <div class="form-text">Leave empty for no change</div>
+            </div>
+            <div class="row">
+              <div class="col-6">
+                <div class="mb-3">
+                  <label for="update_start_date" class="form-label">Start Date</label>
+                  <input type="date" class="form-control" id="update_start_date" name="start_date">
+                  <div class="form-text">Leave empty for no change</div>
+                </div>
+              </div>
+              <div class="col-6">
+                <div class="mb-3">
+                  <label for="update_end_date" class="form-label">End Date</label>
+                  <input type="date" class="form-control" id="update_end_date" name="end_date">
+                  <div class="form-text">Leave empty for no change</div>
+                </div>
+              </div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Terms Document</label>
+              <div class="input-group mb-2">
+                <label class="input-group-text" for="update_terms_mode">Mode</label>
+                <select class="form-select" id="update_terms_mode" name="terms_input_mode" onchange="toggleUpdateTermsInputs()">
+                  <option value="url" selected>URL</option>
+                  <option value="file">File Upload</option>
+                </select>
+              </div>
+              <input type="url" class="form-control" id="update_terms_url" name="terms_document_url" placeholder="Leave empty for no change">
+              <div id="update_terms_file_wrapper" class="mt-2 d-none">
+                <div class="d-flex align-items-center mb-2">
+                  <button type="button" class="btn btn-outline-secondary me-2 browse-btn" data-target="#update_terms_file">
+                    <i class="bi bi-folder2-open me-1"></i>Browse files
+                  </button>
+                  <span class="text-muted small" id="update_terms_file_name">No file selected</span>
+                </div>
+                <div class="border rounded p-3 text-center bg-light dropzone" data-target="#update_terms_file">
+                  <i class="bi bi-cloud-arrow-up" style="font-size: 2rem;"></i>
+                  <p class="mb-0 mt-2">Drag & drop file here or click Browse</p>
+                </div>
+                <input type="file" class="form-control mt-2 d-none" id="update_terms_file" name="terms_file" accept=".pdf,.doc,.docx,.txt,.rtf,.odt">
+              </div>
+              <div class="form-text">Choose URL or upload a new file. Leave empty for no change.</div>
+            </div>
+            <button id="btn-submit-contract-update" type="submit" class="btn btn-warning w-100" disabled>
+              <i class="bi bi-pencil-square me-1"></i>Update Contract
+            </button>
+          </form>
+
+          {% if before and after %}
+            <div class="mt-3">
+              <div class="alert alert-info">
+                <h6><i class="bi bi-info-circle me-1"></i>Update Results</h6>
+                <div class="row">
+                  <div class="col-6">
+                    <strong>Before:</strong>
+                    <pre class="small mt-1">{{ before.model_dump() | tojson(indent=2) }}</pre>
+                  </div>
+                  <div class="col-6">
+                    <strong>After:</strong>
+                    <pre class="small mt-1">{{ after.model_dump() | tojson(indent=2) }}</pre>
+                  </div>
+                </div>
+              </div>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Contract Section -->
+<div id="section-delete" class="mb-4 d-none">
+  <div class="row g-4">
+    <div class="col-12 col-lg-8 col-xl-7">
+      <div class="card h-100 shadow-sm">
+        <div class="card-header bg-danger text-white">
+          <h5 class="card-title mb-0">
+            <i class="bi bi-trash me-2"></i>Delete Contract
+          </h5>
+        </div>
+        <div class="card-body">
+          <form id="form-delete-contract" method="post" action="/providerContract/delete" class="needs-validation" novalidate>
+            <div class="mb-3">
+              <label for="delete_contract_id" class="form-label">Contract ID <span class="text-danger">*</span></label>
+              <div class="input-group">
+                <input type="text" class="form-control" id="delete_contract_id" name="id" placeholder="C001" required>
+                <button class="btn btn-outline-primary" type="button" id="btn-fetch-contract-delete">
+                  <span class="fetch-label">Fetch</span>
+                  <span class="spinner-border spinner-border-sm d-none" role="status" aria-hidden="true"></span>
+                </button>
+              </div>
+              <div class="form-text">Enter the exact ID and click Fetch to preview current data.</div>
+              <div id="delete_contract_fetch_status" class="small mt-1"></div>
+            </div>
+
+            <!-- Details preview (filled dynamically) -->
+            <div id="delete_contract_current_details" class="d-none"></div>
+
+            <!-- Confirm block (hidden until data fetched) -->
+            <div id="delete_contract_confirm_block" class="d-none">
+              <div class="mb-3">
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" id="confirm_contract_delete" name="confirm" required>
+                  <label class="form-check-label text-danger fw-bold" for="confirm_contract_delete">
+                    I confirm I want to delete this contract
+                  </label>
+                  <div class="invalid-feedback">You must confirm deletion to proceed.</div>
+                </div>
+              </div>
+              <button id="btn-submit-contract-delete" type="submit" class="btn btn-danger w-100" disabled>
+                <i class="bi bi-trash me-1"></i>Delete Contract
+              </button>
+            </div>
+          </form>
+
+          {% if to_delete %}
+            <div class="mt-3">
+              <div class="alert alert-warning">
+                <h6><i class="bi bi-exclamation-triangle me-1"></i>About to delete:</h6>
+                <pre class="small mt-1">{{ to_delete.__dict__ }}</pre>
+              </div>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Contracts Table -->
+<div class="card shadow-sm">
+  <div class="card-header bg-primary text-white">
+    <h5 class="card-title mb-0">
+      <i class="bi bi-list-ul me-2"></i>Existing Contracts
+    </h5>
+  </div>
+  <div class="card-body p-0">
+    {% if contracts %}
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead class="table-light">
+            <tr>
+              <th><i class="bi bi-hash me-1"></i>Contract ID</th>
+              <th><i class="bi bi-building me-1"></i>Provider</th>
+              <th><i class="bi bi-calendar-event me-1"></i>Start Date</th>
+              <th><i class="bi bi-calendar-check me-1"></i>End Date</th>
+              <th><i class="bi bi-file-text me-1"></i>Terms Document</th>
+              <th><i class="bi bi-clock me-1"></i>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for c in contracts %}
+              <tr>
+                <td><span class="badge bg-secondary">{{ c.id }}</span></td>
+                <td>
+                  <span class="badge bg-info">{{ c.provider_id }}</span>
+                  {% for p in providers %}
+                    {% if p.id == c.provider_id %}
+                      <br><small class="text-muted">{{ p.name }}</small>
+                    {% endif %}
+                  {% endfor %}
+                </td>
+                <td>{{ c.start_date }}</td>
+                <td>{{ c.end_date }}</td>
+                <td>
+                  {% if c.terms_document_url %}
+                    <a href="{{ c.terms_document_url }}" target="_blank" class="text-decoration-none">
+                      <i class="bi bi-file-text me-1"></i>View Terms
+                    </a>
+                  {% else %}
+                    <span class="text-muted">-</span>
+                  {% endif %}
+                </td>
+                <td>
+                  <span class="badge bg-success">Active</span>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="text-center py-5">
+        <i class="bi bi-file-text text-muted" style="font-size: 3rem;"></i>
+        <h5 class="text-muted mt-3">No contracts found</h5>
+        <p class="text-muted">Add your first contract using the form above.</p>
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Inline script to toggle sections and fetch details for update/delete -->
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    // Toggle sections by operation
+    const sections = {
+      add: document.getElementById('section-add'),
+      update: document.getElementById('section-update'),
+      delete: document.getElementById('section-delete')
+    };
+
+    function setOp(op) {
+      Object.keys(sections).forEach(key => {
+        if (sections[key]) sections[key].classList.toggle('d-none', key !== op);
+      });
+      if (op === 'delete') resetDeleteUI();
+    }
+
+    const params = new URLSearchParams(window.location.search);
+    const initialOp = params.get('op');
+    if (initialOp && sections[initialOp]) {
+      const input = document.querySelector(`input[name=op][value="${initialOp}"]`);
+      if (input) input.checked = true;
+      setOp(initialOp);
+    } else {
+      setOp('add');
+    }
+
+    document.querySelectorAll('input[name="op"]').forEach(r => {
+      r.addEventListener('change', (e) => setOp(e.target.value));
+    });
+
+    // Helpers
+    function setLoading(btn, loading) {
+      if (!btn) return;
+      const spinner = btn.querySelector('.spinner-border');
+      const label = btn.querySelector('.fetch-label');
+      if (spinner) spinner.classList.toggle('d-none', !loading);
+      if (label) label.textContent = loading ? 'Fetching...' : 'Fetch';
+      btn.disabled = loading;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#039;');
+    }
+
+    async function fetchContract(id) {
+      const res = await fetch(`/contracts/${encodeURIComponent(id)}`);
+      if (!res.ok) throw new Error(res.status === 404 ? 'Contract not found' : 'Failed to fetch');
+      return await res.json();
+    }
+
+    // Update flow
+    const updId = document.getElementById('update_contract_id');
+    const updBtn = document.getElementById('btn-fetch-contract-update');
+    const updStatus = document.getElementById('update_contract_fetch_status');
+    const updDetails = document.getElementById('update_contract_current_details');
+    const updSubmit = document.getElementById('btn-submit-contract-update');
+
+    function fillUpdateFields(c) {
+      const providerSel = document.getElementById('update_provider_id');
+      const start = document.getElementById('update_start_date');
+      const end = document.getElementById('update_end_date');
+      const termsUrl = document.getElementById('update_terms_url');
+      if (providerSel) providerSel.value = c.provider_id ?? '';
+      if (start) start.value = c.start_date ?? '';
+      if (end) end.value = c.end_date ?? '';
+      if (termsUrl) termsUrl.value = c.terms_document_url ?? '';
+    }
+
+    async function handleFetchUpdate() {
+      const id = (updId?.value || '').trim();
+      updStatus.textContent = '';
+      updDetails.classList.add('d-none');
+      updSubmit.disabled = true;
+      if (!id) { updStatus.textContent = 'Enter a contract ID to fetch details.'; return; }
+      try {
+        setLoading(updBtn, true);
+        const data = await fetchContract(id);
+        updDetails.innerHTML = `<div><strong>Current:</strong> Provider ${escapeHtml(data.provider_id)} | ${escapeHtml(data.start_date)} - ${escapeHtml(data.end_date)}</div>`;
+        updDetails.classList.remove('d-none');
+        fillUpdateFields(data);
+        updStatus.innerHTML = '<span class="text-success">Loaded current details.</span>';
+        updSubmit.disabled = false;
+      } catch (e) {
+        updStatus.innerHTML = `<span class="text-danger">${e.message}</span>`;
+      } finally {
+        setLoading(updBtn, false);
+      }
+    }
+
+    updBtn?.addEventListener('click', handleFetchUpdate);
+    updId?.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); handleFetchUpdate(); } });
+
+    // Delete flow
+    const delForm = document.getElementById('form-delete-contract');
+    const delId = document.getElementById('delete_contract_id');
+    const delBtn = document.getElementById('btn-fetch-contract-delete');
+    const delStatus = document.getElementById('delete_contract_fetch_status');
+    const delDetails = document.getElementById('delete_contract_current_details');
+    const delConfirmBlock = document.getElementById('delete_contract_confirm_block');
+    const delConfirmInput = document.getElementById('confirm_contract_delete');
+    const delSubmitBtn = document.getElementById('btn-submit-contract-delete');
+
+    function resetDeleteUI() {
+      if (delStatus) delStatus.textContent = '';
+      if (delDetails) { delDetails.classList.add('d-none'); delDetails.innerHTML = ''; }
+      if (delConfirmBlock) delConfirmBlock.classList.add('d-none');
+      if (delConfirmInput) delConfirmInput.checked = false;
+      if (delSubmitBtn) delSubmitBtn.disabled = true;
+    }
+
+    function renderContractDetails(container, data) {
+      const html = `
+        <div class="alert alert-warning mb-3">
+          <div class="d-flex align-items-center mb-2">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+            <strong>Review contract details before deleting</strong>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-sm mb-0">
+              <tbody>
+                <tr><th class="text-nowrap">ID</th><td>${escapeHtml(data.id)}</td></tr>
+                <tr><th class="text-nowrap">Provider ID</th><td>${escapeHtml(data.provider_id)}</td></tr>
+                <tr><th class="text-nowrap">Start Date</th><td>${escapeHtml(data.start_date)}</td></tr>
+                <tr><th class="text-nowrap">End Date</th><td>${escapeHtml(data.end_date)}</td></tr>
+                <tr><th class="text-nowrap">Terms URL</th><td>${data.terms_document_url ? `<a href="${escapeHtml(data.terms_document_url)}" target="_blank">${escapeHtml(data.terms_document_url)}</a>` : '-'}</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>`;
+      container.innerHTML = html;
+      container.classList.remove('d-none');
+      container.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    async function handleFetchDelete() {
+      const id = (delId?.value || '').trim();
+      resetDeleteUI();
+      if (!id) { delStatus.textContent = 'Enter a contract ID to fetch details.'; return; }
+      try {
+        setLoading(delBtn, true);
+        const data = await fetchContract(id);
+        renderContractDetails(delDetails, data);
+        delStatus.innerHTML = '<span class="text-success">Loaded. Review details and confirm to delete.</span>';
+        delConfirmBlock.classList.remove('d-none');
+      } catch (e) {
+        delStatus.innerHTML = `<span class=\"text-danger\">${e.message}</span>`;
+      } finally {
+        setLoading(delBtn, false);
+      }
+    }
+
+    delBtn?.addEventListener('click', handleFetchDelete);
+    delId?.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); handleFetchDelete(); } });
+
+    delConfirmInput?.addEventListener('change', () => {
+      delSubmitBtn.disabled = !delConfirmInput.checked;
+    });
+
+    // Guard form submission unless details loaded and confirmed
+    delForm?.addEventListener('submit', (e) => {
+      if (delConfirmBlock.classList.contains('d-none') || !delConfirmInput?.checked) {
+        e.preventDefault();
+        delStatus.innerHTML = '<span class="text-danger">Fetch and confirm before deleting.</span>';
+      }
+    });
+  });
+</script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    // Toggle sections by operation
+    const sections = {
+      add: document.getElementById('section-add'),
+      update: document.getElementById('section-update'),
+      delete: document.getElementById('section-delete')
+    };
+
+    function setOp(op) {
+      Object.keys(sections).forEach(key => {
+        if (sections[key]) sections[key].classList.toggle('d-none', key !== op);
+      });
+      if (op === 'delete') resetDeleteUI();
+    }
+
+    const params = new URLSearchParams(window.location.search);
+    const initialOp = params.get('op');
+    if (initialOp && sections[initialOp]) {
+      const input = document.querySelector(`input[name=op][value="${initialOp}"]`);
+      if (input) input.checked = true;
+      setOp(initialOp);
+    } else {
+      setOp('add');
+    }
+
+    document.querySelectorAll('input[name="op"]').forEach(r => {
+      r.addEventListener('change', (e) => setOp(e.target.value));
+    });
+
+    // Basic form validation without date constraints
+    const addForm = document.getElementById('form-add-contract');
+    const updateForm = document.getElementById('form-update-contract');
+
+    [addForm, updateForm].forEach(form => {
+        if (!form) return;
+        form.addEventListener('submit', function(e) {
+            if (!form.checkValidity()) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+            form.classList.add('was-validated');
+        });
+    });
+
+    // Helpers
+    function setLoading(btn, loading) {
+      if (!btn) return;
+      const spinner = btn.querySelector('.spinner-border');
+      const label = btn.querySelector('.fetch-label');
+      if (spinner) spinner.classList.toggle('d-none', !loading);
+      if (label) label.textContent = loading ? 'Fetching...' : 'Fetch';
+      btn.disabled = loading;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#039;');
+    }
+
+    async function fetchContract(id) {
+      const res = await fetch(`/contracts/${encodeURIComponent(id)}`);
+      if (!res.ok) throw new Error(res.status === 404 ? 'Contract not found' : 'Failed to fetch');
+      return await res.json();
+    }
+
+    // Update flow
+    const updId = document.getElementById('update_contract_id');
+    const updBtn = document.getElementById('btn-fetch-contract-update');
+    const updStatus = document.getElementById('update_contract_fetch_status');
+    const updDetails = document.getElementById('update_contract_current_details');
+    const updSubmit = document.getElementById('btn-submit-contract-update');
+
+    function fillUpdateFields(c) {
+      const providerSel = document.getElementById('update_provider_id');
+      const start = document.getElementById('update_start_date');
+      const end = document.getElementById('update_end_date');
+      const termsUrl = document.getElementById('update_terms_url');
+      if (providerSel) providerSel.value = c.provider_id ?? '';
+      if (start) start.value = c.start_date ?? '';
+      if (end) end.value = c.end_date ?? '';
+      if (termsUrl) termsUrl.value = c.terms_document_url ?? '';
+    }
+
+    async function handleFetchUpdate() {
+      const id = (updId?.value || '').trim();
+      updStatus.textContent = '';
+      updDetails.classList.add('d-none');
+      updSubmit.disabled = true;
+      if (!id) { updStatus.textContent = 'Enter a contract ID to fetch details.'; return; }
+      try {
+        setLoading(updBtn, true);
+        const data = await fetchContract(id);
+        updDetails.innerHTML = `<div><strong>Current:</strong> Provider ${escapeHtml(data.provider_id)} | ${escapeHtml(data.start_date)} - ${escapeHtml(data.end_date)}</div>`;
+        updDetails.classList.remove('d-none');
+        fillUpdateFields(data);
+        updStatus.innerHTML = '<span class="text-success">Loaded current details.</span>';
+        updSubmit.disabled = false;
+      } catch (e) {
+        updStatus.innerHTML = `<span class="text-danger">${e.message}</span>`;
+      } finally {
+        setLoading(updBtn, false);
+      }
+    }
+
+    updBtn?.addEventListener('click', handleFetchUpdate);
+    updId?.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); handleFetchUpdate(); } });
+
+    // Delete flow
+    const delForm = document.getElementById('form-delete-contract');
+    const delId = document.getElementById('delete_contract_id');
+    const delBtn = document.getElementById('btn-fetch-contract-delete');
+    const delStatus = document.getElementById('delete_contract_fetch_status');
+    const delDetails = document.getElementById('delete_contract_current_details');
+    const delConfirmBlock = document.getElementById('delete_contract_confirm_block');
+    const delConfirmInput = document.getElementById('confirm_contract_delete');
+    const delSubmitBtn = document.getElementById('btn-submit-contract-delete');
+
+    function resetDeleteUI() {
+      if (delStatus) delStatus.textContent = '';
+      if (delDetails) { delDetails.classList.add('d-none'); delDetails.innerHTML = ''; }
+      if (delConfirmBlock) delConfirmBlock.classList.add('d-none');
+      if (delConfirmInput) delConfirmInput.checked = false;
+      if (delSubmitBtn) delSubmitBtn.disabled = true;
+    }
+
+    function renderContractDetails(container, data) {
+      const html = `
+        <div class="alert alert-warning mb-3">
+          <div class="d-flex align-items-center mb-2">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+            <strong>Review contract details before deleting</strong>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-sm mb-0">
+              <tbody>
+                <tr><th class="text-nowrap">ID</th><td>${escapeHtml(data.id)}</td></tr>
+                <tr><th class="text-nowrap">Provider ID</th><td>${escapeHtml(data.provider_id)}</td></tr>
+                <tr><th class="text-nowrap">Start Date</th><td>${escapeHtml(data.start_date)}</td></tr>
+                <tr><th class="text-nowrap">End Date</th><td>${escapeHtml(data.end_date)}</td></tr>
+                <tr><th class="text-nowrap">Terms URL</th><td>${data.terms_document_url ? `<a href="${escapeHtml(data.terms_document_url)}" target="_blank">${escapeHtml(data.terms_document_url)}</a>` : '-'}</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>`;
+      container.innerHTML = html;
+      container.classList.remove('d-none');
+      container.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    async function handleFetchDelete() {
+      const id = (delId?.value || '').trim();
+      resetDeleteUI();
+      if (!id) { delStatus.textContent = 'Enter a contract ID to fetch details.'; return; }
+      try {
+        setLoading(delBtn, true);
+        const data = await fetchContract(id);
+        renderContractDetails(delDetails, data);
+        delStatus.innerHTML = '<span class="text-success">Loaded. Review details and confirm to delete.</span>';
+        delConfirmBlock.classList.remove('d-none');
+      } catch (e) {
+        delStatus.innerHTML = `<span class=\"text-danger\">${e.message}</span>`;
+      } finally {
+        setLoading(delBtn, false);
+      }
+    }
+
+    delBtn?.addEventListener('click', handleFetchDelete);
+    delId?.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); handleFetchDelete(); } });
+
+    delConfirmInput?.addEventListener('change', () => {
+      delSubmitBtn.disabled = !delConfirmInput.checked;
+    });
+
+    // Guard form submission unless details loaded and confirmed
+    delForm?.addEventListener('submit', (e) => {
+      if (delConfirmBlock.classList.contains('d-none') || !delConfirmInput?.checked) {
+        e.preventDefault();
+        delStatus.innerHTML = '<span class="text-danger">Fetch and confirm before deleting.</span>';
+      }
+    });
+  });
+</script>
+{% endblock %}

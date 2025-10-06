@@ -1,0 +1,152 @@
+Sahayogi - External Provider Agent
+API Catalog
+
+Base
+- Framework: FastAPI
+- Base path: /
+- Routers are included without prefixes, so paths below are absolute
+- Static assets served under /static (not an API)
+
+Home
+- GET /  — Home dashboard page (HTML)
+
+Providers (JSON API)
+- POST /providers
+  Purpose: Create a provider
+  Request body (application/json): ProviderCreate
+    - id: string (required)
+    - name: string (required)
+    - type: "Vendor" | "Service Provider" (required)
+    - contact_person: string (optional)
+    - email: string Email (optional)
+  Response: 200 OK, ProviderOut
+    - id, name, type, contact_person, email
+  Errors: 400 on validation error
+
+- GET /providers/{provider_id}
+  Purpose: Retrieve a provider by id
+  Response: 200 OK, ProviderOut; 404 if not found
+
+- PUT /providers/{provider_id}
+  Purpose: Update a provider
+  Request body (application/json): ProviderUpdate (all fields optional)
+    - name: string
+    - type: "Vendor" | "Service Provider"
+    - contact_person: string
+    - email: string Email
+  Response: 200 OK, JSON
+    { "message": "updated", "before": ProviderOut, "after": ProviderOut }
+  Errors: 404 if not found
+
+- DELETE /providers/{provider_id}
+  Purpose: Delete a provider
+  Query params:
+    - confirm: bool (default false). If false, returns a confirmation payload instead of deleting.
+  Responses:
+    - 200 OK, when confirm=false: { "message": "Confirmation required to delete", "provider": ProviderOut }
+    - 200 OK, when confirm=true: { "message": "Provider <id> deleted", "deleted_provider": ProviderOut }
+    - 404 if not found
+
+Provider HTML UI (HTML responses)
+- GET /provider
+  Purpose: Provider management UI
+
+- POST /provider/add
+  Form fields: id (required), name (required), type (required: Vendor | Service Provider), contact_person (optional), email (optional)
+
+- POST /provider/update
+  Form fields: id (required), name (optional), type (optional), contact_person (optional), email (optional)
+
+- POST /provider/delete
+  Form fields: id (required), confirm (bool, default false)
+
+Contracts (JSON API)
+- POST /contracts
+  Purpose: Create a contract
+  Request body (application/json): ContractCreate
+    - id: string (required)
+    - provider_id: string (required)
+    - start_date: string (ISO date) (required)
+    - end_date: string (ISO date) (required)
+    - terms_document_url: string URL (optional)
+  Response: 200 OK, ContractOut
+    - id, provider_id, start_date, end_date, terms_document_url
+  Errors: 400 on validation error
+
+- GET /contracts/{contract_id}
+  Purpose: Retrieve a contract by id
+  Response: 200 OK, ContractOut; 404 if not found
+
+- PUT /contracts/{contract_id}
+  Purpose: Update a contract
+  Request body (application/json): ContractUpdate (all fields optional)
+    - provider_id: string
+    - start_date: string (ISO date)
+    - end_date: string (ISO date)
+    - terms_document_url: string URL
+  Response: 200 OK, JSON
+    { "message": "updated", "before": ContractOut, "after": ContractOut }
+  Errors: 404 if not found; 400 on validation error
+
+- DELETE /contracts/{contract_id}
+  Purpose: Delete a contract
+  Query params:
+    - confirm: bool (default false). If false, returns a confirmation payload instead of deleting.
+  Responses:
+    - 200 OK, when confirm=false: { "message": "Confirmation required to delete", "contract": ContractOut }
+    - 200 OK, when confirm=true: { "message": "Contract <id> deleted", "deleted_contract": ContractOut }
+    - 404 if not found
+
+Freelance Contract Management (JSON API)
+- POST /freelance/manage
+  Purpose: Idempotently create or manage a freelance contract for a provider
+  Request body (application/json): FreelanceContractManageRequest
+    - provider_id: string (required)
+    - start_date: string (ISO date) (required)
+    - end_date: string (ISO date) (required)
+    - terms_document_url: string URL (optional)
+  Response: 200 OK, FreelanceContractManageResponse
+    - id, provider_id, start_date, end_date, terms_document_url, managed: true
+  Errors: 400 on validation error
+
+Contracts HTML UI (HTML responses)
+- GET /providerContract
+  Purpose: Contract management UI
+
+- POST /providerContract/add
+  Form fields: id (required), provider_id (required), start_date (required), end_date (required),
+    terms_input_mode ("url" | "file", default "url"), terms_document_url (optional if file provided), terms_file (optional UploadFile)
+  Notes: If a file is uploaded, it is validated (<= 100 MB; ext in .pdf/.doc/.docx/.txt/.rtf/.odt) and saved under /static/uploads. The resulting URL is used for terms_document_url.
+
+- POST /providerContract/update
+  Form fields: id (required), provider_id (optional), start_date (optional), end_date (optional),
+    terms_input_mode ("url" | "file", default "url"), terms_document_url (optional), terms_file (optional UploadFile)
+
+- POST /providerContract/delete
+  Form fields: id (required), confirm (bool, default false)
+
+Search and Lists
+- GET /search1
+  Purpose: Global search UI (HTML)
+  Query params:
+    - q: string (optional)
+
+- GET /providers
+  Purpose: List all providers (JSON array). Note: Shares path with GET /providers/{provider_id}; FastAPI resolves correctly.
+  Response: 200 OK, list of objects with fields: id, name, type, contact_person, email
+
+- GET /contracts
+  Purpose: List all contracts (JSON array)
+  Response: 200 OK, list of objects with fields: id, provider_id, start_date, end_date, terms_document_url
+
+Static
+- GET /static/*  — Serves static files from app/static (not an API endpoint)
+
+Common Error Codes
+- 400 Bad Request: Validation or business rule errors on create/update/manage operations
+- 404 Not Found: Resource does not exist for GET/PUT/DELETE by id
+
+Notes
+- All JSON APIs are unauthenticated in current codebase.
+- Date fields are expected to be ISO-format strings (YYYY-MM-DD).
+- Email field is validated when provided.
